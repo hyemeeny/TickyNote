@@ -2,7 +2,7 @@ import { DefaultTheme } from 'styled-components';
 
 export const colors = {
   text: '#2b2b2b',
-  textSub: '#999999',
+  textSub: '#666666',
   background: '#ffffff',
   point: '#7CB342',
   gray: '#B0BEC5',

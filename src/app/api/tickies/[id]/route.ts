@@ -16,7 +16,7 @@ export const GET = async (
       .from('tickies')
       .select('*')
       .eq('id', id)
-      .single(); // 단일 데이터만 반환
+      .maybeSingle(); // 단일 데이터만 반환
     if (error) throw error;
 
     if (!data) {

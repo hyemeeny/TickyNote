@@ -1,46 +1,52 @@
 'use client';
 
 import { useActionState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { loginAction, guestLoginAction } from '@/actions/auth';
 import styled from 'styled-components';
-import { flexRowEnd } from '@/styles/mixins';
 import { TickyInput } from '@/components/TickyInput';
 import Button from '@/components/Button';
+import Loading from '@/components/Loading';
+import AuthLink from '@/components/AuthLink';
+import FormMessage from '@/components/FormMessage';
 
 const LoginPage = () => {
-  const [state, formAction] = useActionState(loginAction, null);
-  const searchParams = useSearchParams();
-  const message = searchParams.get('message');
+  const [state, formAction, isPending] = useActionState(loginAction, null);
+  const [guestState, guestFormAction, guestIsPending] = useActionState(
+    guestLoginAction,
+    null
+  );
 
   return (
     <>
-      <StyledForm action={formAction}>
-        <TickyInput name="email" type="email" required />
-        <TickyInput name="password" type="password" required />
-        {state?.error && <p>{state.error}</p>}
-        {message && <p>{message}</p>}
-        <Button type="submit">로그인</Button>
-      </StyledForm>
+      <StyledFormWrap>
+        <StyledForm action={formAction}>
+          <TickyInput name="email" type="email" required />
+          <TickyInput name="password" type="password" required />
+          {state?.error && <FormMessage>{state.error}</FormMessage>}
+          <Button type="submit">{isPending ? <Loading /> : '로그인'}</Button>
+        </StyledForm>
 
-      <StyledButtonRow>
-        <form action={guestLoginAction}>
+        <StyledForm action={guestFormAction}>
+          {guestState?.error && <FormMessage>{guestState.error}</FormMessage>}
           <Button type="submit" $variant="secondary">
-            게스트로 둘러보기
+            {guestIsPending ? <Loading /> : '게스트로 둘러보기'}
           </Button>
-        </form>
-      </StyledButtonRow>
+        </StyledForm>
+      </StyledFormWrap>
+
+      <AuthLink href="/signup">회원가입하러 가기</AuthLink>
     </>
   );
 };
 
 export default LoginPage;
 
-const StyledForm = styled.form`
+const StyledFormWrap = styled.div`
   display: grid;
   gap: 0.5rem;
 `;
 
-const StyledButtonRow = styled.div`
-  ${flexRowEnd}
+const StyledForm = styled.form`
+  display: grid;
+  gap: 0.5rem;
 `;

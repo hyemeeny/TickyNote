@@ -48,6 +48,7 @@ const CommonStyles = css<{ $round?: boolean }>`
 
   &::placeholder {
     color: ${({ theme }) => theme.colors.textSub};
+    font-size: 0.875rem;
   }
 
   &:hover {
@@ -64,10 +65,6 @@ const StyledInput = styled.input<{ $round?: boolean }>`
   ${CommonStyles}
   height: 3.125rem;
   font-size: 1rem;
-
-  &::placeholder {
-    font-size: 1rem;
-  }
 `;
 
 const StyledTextarea = styled.textarea<{ $round?: boolean }>`
@@ -75,10 +72,6 @@ const StyledTextarea = styled.textarea<{ $round?: boolean }>`
   height: 12.5rem;
   font-size: 0.875rem;
   resize: none;
-
-  &::placeholder {
-    font-size: 0.875rem;
-  }
 `;
 
 const ErrorMessage = styled.span`

@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  keepPreviousData,
+} from '@tanstack/react-query';
 import {
   getTickies,
   createTicky,
@@ -12,6 +17,7 @@ export const useTicky = (query: string, page: number, limit: number) => {
     queryKey: ['ticky', query, page, limit],
     queryFn: () => getTickies(query, page, limit),
     enabled: query !== undefined,
+    placeholderData: keepPreviousData,
   });
 };
 

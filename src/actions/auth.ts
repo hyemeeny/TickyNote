@@ -3,12 +3,12 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 
-type LoginState = { error: string } | null;
+type AuthState = { error: string } | null;
 
 export const loginAction = async (
-  _prevState: LoginState,
+  _prevState: AuthState,
   formData: FormData
-): Promise<LoginState> => {
+): Promise<AuthState> => {
   const supabase = await createClient();
 
   const { error } = await supabase.auth.signInWithPassword({
@@ -16,15 +16,19 @@ export const loginAction = async (
     password: formData.get('password') as string,
   });
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: '이메일 또는 비밀번호가 올바르지 않습니다.',
+    };
+  }
 
   redirect('/');
 };
 
 export const signUpAction = async (
-  _prevState: LoginState,
+  _prevState: AuthState,
   formData: FormData
-): Promise<LoginState> => {
+): Promise<AuthState> => {
   const supabase = await createClient();
 
   const { error } = await supabase.auth.signUp({
@@ -32,12 +36,25 @@ export const signUpAction = async (
     password: formData.get('password') as string,
   });
 
-  if (error) return { error: error.message };
+  if (error) {
+    const messages: Record<string, string> = {
+      user_already_exists: '이미 가입된 이메일입니다.',
+      weak_password: '비밀번호는 문자와 숫자를 포함해 6자 이상 입력해주세요.',
+    };
 
-  redirect(`/login?message=${encodeURIComponent('확인 이메일을 보냈습니다')}`);
+    return {
+      error:
+        (error.code && messages[error.code]) ??
+        '회원가입에 실패했습니다. 다시 시도해주세요.',
+    };
+  }
+
+  redirect('/');
 };
 
-export const guestLoginAction = async (_formData: FormData) => {
+export const guestLoginAction = async (
+  _prevState: AuthState
+): Promise<AuthState> => {
   const supabase = await createClient();
 
   const { error } = await supabase.auth.signInWithPassword({
@@ -47,8 +64,24 @@ export const guestLoginAction = async (_formData: FormData) => {
 
   if (error) {
     console.error('게스트 로그인 실패:', error.message);
-    return;
+
+    return {
+      error: '게스트 로그인에 실패했습니다. 다시 시도해주세요.',
+    };
   }
 
   redirect('/');
+};
+
+export const logoutAction = async () => {
+  const supabase = await createClient();
+
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+
+  if (error) {
+    console.error('로그아웃 실패:', error.message);
+    return;
+  }
+
+  redirect('/login');
 };

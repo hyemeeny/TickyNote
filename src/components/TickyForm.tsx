@@ -17,15 +17,17 @@ import Button from '@/components/Button';
 import { useEffect } from 'react';
 
 const TickyForm = ({ mode, defaultValues, id }: TickyFormProps) => {
+  const router = useRouter();
   const createTicky = useCreateTicky();
   const updateTicky = useUpdateTicky();
   const deleteTicky = useDeleteTicky();
-  const router = useRouter();
+  const isPending =
+    createTicky.isPending || updateTicky.isPending || deleteTicky.isPending;
 
   const {
     register,
     handleSubmit,
-    formState: { isSubmitting, errors, isValid },
+    formState: { errors, isValid },
     reset,
   } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -53,6 +55,9 @@ const TickyForm = ({ mode, defaultValues, id }: TickyFormProps) => {
   };
 
   const handleDelete = (id: string) => {
+    if (!window.confirm('이 노트를 삭제할까요? 삭제하면 되돌릴 수 없습니다.')) {
+      return;
+    }
     deleteTicky.mutate(id, { onSuccess: () => router.push('/') });
   };
 
@@ -75,12 +80,16 @@ const TickyForm = ({ mode, defaultValues, id }: TickyFormProps) => {
       </StyledInputWrap>
       <StyledButtonWrap $hasDelete={!!id}>
         {id && (
-          <Button $variant="danger" onClick={() => handleDelete(id)}>
+          <Button
+            $variant="danger"
+            onClick={() => handleDelete(id)}
+            disabled={isPending}
+          >
             삭제
           </Button>
         )}
         <div>
-          <Button type="submit" disabled={!isValid || isSubmitting}>
+          <Button type="submit" disabled={!isValid || isPending}>
             {mode === 'create' ? '추가' : '수정'}
           </Button>
           <Button $variant="secondary" onClick={() => router.push('/')}>

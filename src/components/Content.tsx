@@ -1,15 +1,19 @@
 'use client';
 
-import Link from 'next/link';
 import styled from 'styled-components';
+import { logoutAction } from '@/actions/auth';
 import TickyList from '@/components/TickyList';
-import { darken } from 'polished';
+import LinkButton from '@/components/LinkButton';
 
 const Content = () => {
   return (
     <StyledContent>
       <TickyList />
-      <StyledLinkButton href="/ticky/new">새 노트</StyledLinkButton>
+      <LinkButton href="/ticky/new">새 노트</LinkButton>
+
+      <StyledLogoutForm action={logoutAction}>
+        <StyledLogoutButton type="submit">로그아웃</StyledLogoutButton>
+      </StyledLogoutForm>
     </StyledContent>
   );
 };
@@ -22,16 +26,19 @@ const StyledContent = styled.section`
   gap: 1.5rem;
 `;
 
-const StyledLinkButton = styled(Link)`
-  margin-left: auto;
-  padding: 0.5rem 1.25rem;
-  border-radius: 0.5rem;
-  color: #fff;
-  font-size: 0.875rem;
-  background-color: ${({ theme }) => theme.colors.point};
-  transition: background-color 0.3s ease;
+const StyledLogoutForm = styled.form`
+  padding-top: 1rem;
+  border-top: 1px solid ${({ theme }) => theme.colors.gray};
+  text-align: center;
+`;
+
+const StyledLogoutButton = styled.button`
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  transition: color 0.3s ease;
 
   &:hover {
-    background-color: ${({ theme }) => darken(0.04, theme.colors.point)};
+    color: ${({ theme }) => theme.colors.point};
   }
 `;

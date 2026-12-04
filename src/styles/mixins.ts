@@ -68,20 +68,20 @@ export const flexColEnd = css`
 export const flexColBetween = css`
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: space-between;
+  justify-content: space-between;
+  align-items: center;
 `;
 
 export const flexColAround = css`
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: space-around;
+  justify-content: space-around;
+  align-items: center;
 `;
 
 export const flexColEvenly = css`
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: space-evenly;
+  justify-content: space-evenly;
+  align-items: center;
 `;
