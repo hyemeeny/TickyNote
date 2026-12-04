@@ -1,9 +1,10 @@
+// components/Button.tsx
 import { ButtonHTMLAttributes, forwardRef } from 'react';
 import styled from 'styled-components';
-import { darken } from 'polished';
+import { buttonStyle, ButtonVariant } from '@/styles/buttonStyle';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  $variant?: 'primary' | 'secondary' | 'danger';
+  $variant?: ButtonVariant;
 }
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -20,38 +21,8 @@ Button.displayName = 'Button';
 
 export default Button;
 
-const StyledButton = styled.button<{
-  $variant?: 'primary' | 'secondary' | 'danger';
-}>`
-  padding: 0.3125rem 1.25rem;
-  border-radius: 0.5rem;
-  color: #fff;
-  font-size: 0.875rem;
-  transition: background-color 0.3s ease;
-
-  background-color: ${({ $variant, theme }) => {
-    switch ($variant) {
-      case 'secondary':
-        return theme.colors.gray;
-      case 'danger':
-        return theme.colors.red;
-      default:
-        return theme.colors.point;
-    }
-  }};
-
-  &:hover {
-    background-color: ${({ theme, $variant }) => {
-      const base =
-        $variant === 'secondary'
-          ? theme.colors.gray
-          : $variant === 'danger'
-            ? theme.colors.red
-            : theme.colors.point;
-
-      return darken(0.04, base);
-    }};
-  }
+const StyledButton = styled.button<{ $variant?: ButtonVariant }>`
+  ${buttonStyle}
 
   &:disabled {
     opacity: 0.6;
