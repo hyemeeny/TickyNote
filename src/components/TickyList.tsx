@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import styled from 'styled-components';
 import { Ticky } from '@/types/ticky';
 import { useTicky } from '@/hooks/useTicky';
-import styled from 'styled-components';
+import { flexRowCenter } from '@/styles/mixins';
 import Search from '@/components/Search';
 import TickyItem from '@/components/TickyItem';
 import Pagination from '@/components/Pagination';
+import Loading from '@/components/Loading';
 
 const LIMIT = 5;
 
@@ -16,28 +18,40 @@ const TickyList = () => {
   const query = searchParams.get('query') || '';
   const [search, setSearch] = useState(query);
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useTicky(query, page, LIMIT);
+  const { data, isPending, isError } = useTicky(query, page, LIMIT);
 
-  if (isLoading) return <p>Loading...</p>;
-  if (!data) return null;
-
-  const { data: tickies, pagination } = data;
-  const { totalPage } = pagination;
-
-  const sortedTickies = [...tickies].sort(
-    (a, b) =>
-      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  );
+  useEffect(() => {
+    setPage(1);
+  }, [query]);
 
   return (
     <>
       <Search search={search} setSearch={setSearch} />
-      <StyledList>
-        {sortedTickies.map((ticky: Ticky) => (
-          <TickyItem key={ticky.id} ticky={ticky} />
-        ))}
-      </StyledList>
-      <Pagination page={page} totalPage={totalPage} onChange={setPage} />
+      {isPending && <Loading />}
+      {isError && (
+        <StyledText role="alert">목록을 불러오지 못했습니다.</StyledText>
+      )}
+      {data && data.data.length === 0 && (
+        <StyledText role="status">
+          {query ? '검색 결과가 없습니다.' : '아직 작성한 노트가 없습니다.'}
+        </StyledText>
+      )}
+      {data && (
+        <>
+          <StyledList>
+            {data.data.map((ticky: Ticky) => (
+              <TickyItem key={ticky.id} ticky={ticky} />
+            ))}
+          </StyledList>
+          {data.data.length > 0 && (
+            <Pagination
+              page={page}
+              totalPage={data.pagination.totalPage}
+              onChange={setPage}
+            />
+          )}
+        </>
+      )}
     </>
   );
 };
@@ -48,4 +62,12 @@ const StyledList = styled.ul`
   display: flex;
   flex-direction: column;
   gap: 1rem;
+`;
+
+const StyledText = styled.p`
+  ${flexRowCenter}
+  min-height: 8rem;
+  font-size: 0.875rem;
+  text-align: center;
+  color: ${({ theme }) => theme.colors.gray};
 `;
