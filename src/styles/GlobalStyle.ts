@@ -30,7 +30,9 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   button {
+    color: inherit;
     background: none;
+    padding: 0;
     border: 0;
     cursor: pointer;
   }
